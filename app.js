@@ -279,8 +279,7 @@ function buildWhatsAppURL(result, whatsappNumber = CONFIG.WHATSAPP_NUMBER) {
     `${intro}\n\n` +
     `• Peso atual: ${formatNumber(result.weightKg, 1)} kg\n` +
     `• Peso estimado: ${formatNumber(result.projectedWeightKg, 1)} kg (−${formatNumber(result.lossKg, 1)} kg)\n` +
-    `• Prazo simulado: ${result.days} dias (${weeksLabel} sem, até ${formatDateShort(result.endDate)})\n` +
-    `• Gasto energético estimado: ${formatNumber(result.tdee, 0)} kcal/dia\n\n` +
+    `• Prazo simulado: ${result.days} dias (${weeksLabel} sem, até ${formatDateShort(result.endDate)})\n\n` +
     `Como funciona o acompanhamento na consultoria?`;
 
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -620,24 +619,14 @@ if (typeof document !== 'undefined') {
     $('weightCompare').textContent = `De ${formatNumber(result.weightKg, 1)} kg → ${formatNumber(result.projectedWeightKg, 1)} kg`;
     $('endSummary').textContent = `Até ${formatDateLong(result.endDate)} · ${result.days} dias (${weeksStr} sem)`;
 
-    $('tdeeValue').textContent = `${formatNumber(result.tdee, 0)} kcal`;
-    $('rmrValue').textContent = `${formatNumber(result.rmr, 0)} kcal`;
-
-    const deficitCard = $('deficitCard');
-    const intakeCard = $('intakeCard');
     const firstWeekNote = $('firstWeekNote');
     const aggressiveAlert = $('aggressiveAlert');
 
     if (result.isBelowMinDiet) {
-      // Abaixo de 1.400 kcal: não exibe quantas calorias deu na dieta nem déficit
-      if (deficitCard) deficitCard.hidden = true;
-      if (intakeCard) intakeCard.hidden = true;
       if (firstWeekNote) {
         firstWeekNote.hidden = true;
         firstWeekNote.textContent = '';
       }
-      $('deficitValue').textContent = '';
-      $('intakeValue').textContent = '';
 
       aggressiveAlert.className = 'alert-box alert-danger';
       aggressiveAlert.innerHTML =
@@ -645,24 +634,17 @@ if (typeof document !== 'undefined') {
         'Para perder peso de forma mais saudável e segura, você precisa de auxílio profissional para ajustar o ritmo e a estratégia alimentar à sua rotina.';
       aggressiveAlert.hidden = false;
     } else {
-      if (deficitCard) deficitCard.hidden = false;
-      if (intakeCard) intakeCard.hidden = false;
-      $('deficitValue').textContent = `−${formatNumber(result.avgDailyDeficit, 0)} kcal`;
-      $('deficitHint').textContent = `kcal/dia em média · total ${formatNumber(result.totalDeficitKcal, 0)} kcal`;
-      $('intakeValue').textContent = `${formatNumber(result.estimatedIntakeKcal, 0)} kcal`;
-
       if (firstWeekNote) {
         firstWeekNote.hidden = false;
         firstWeekNote.textContent =
-          `No ritmo de 1%/semana, na 1ª semana a estimativa é perder ${formatNumber(result.firstWeekLossKg, 1)} kg ` +
-          `(déficit médio de ${formatNumber(result.firstWeekDailyDeficit, 0)} kcal/dia).`;
+          `No ritmo de 1%/semana, na 1ª semana a estimativa é perder ${formatNumber(result.firstWeekLossKg, 1)} kg.`;
       }
 
       aggressiveAlert.className = 'alert-box alert-warn';
       if (result.isAggressiveDeficit) {
         aggressiveAlert.textContent =
-          'Atenção: para esse perfil, manter 1% por semana exige um déficit calórico elevado em relação ao seu gasto estimado. ' +
-          'Na prática, o ritmo ideal deve ser ajustado individualmente na consultoria para preservar massa magra e aderência.';
+          'Atenção: para esse perfil, manter 1% por semana exige um ritmo acelerado. ' +
+          'Na prática, o ideal é ajustar a estratégia individualmente na consultoria para preservar massa magra e aderência.';
         aggressiveAlert.hidden = false;
       } else {
         aggressiveAlert.hidden = true;
@@ -746,11 +728,9 @@ if (typeof document !== 'undefined') {
     const r = state.lastResult;
     const weeksStr = formatNumber(r.weeksExact, r.days % 7 === 0 ? 0 : 1);
     const text =
-      `Estimativa Garcia Nutrição (1%/semana · 7.700 kcal/kg)\n` +
+      `Estimativa Garcia Nutrição (1%/semana)\n` +
       `• Peso atual: ${formatNumber(r.weightKg, 1)} kg\n` +
-      `• Peso estimado em ${r.days} dias (${weeksStr} sem): ${formatNumber(r.projectedWeightKg, 1)} kg (−${formatNumber(r.lossKg, 1)} kg / −${formatNumber(r.lossPercent, 1)}%)\n` +
-      `• TMB: ${formatNumber(r.rmr, 0)} kcal/dia | GET: ${formatNumber(r.tdee, 0)} kcal/dia\n` +
-      `• Déficit médio estimado: ${formatNumber(r.avgDailyDeficit, 0)} kcal/dia | Consumo estimado: ${formatNumber(r.estimatedIntakeKcal, 0)} kcal/dia`;
+      `• Peso estimado em ${r.days} dias (${weeksStr} sem): ${formatNumber(r.projectedWeightKg, 1)} kg (−${formatNumber(r.lossKg, 1)} kg / −${formatNumber(r.lossPercent, 1)}%)`;
 
     try {
       await navigator.clipboard.writeText(text);

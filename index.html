@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B162C">
-  <meta name="description" content="Calcule seu gasto energético estimado (TMB e GET) e simule a perda de peso de 1% por semana com base em 7.700 kcal por quilo.">
+  <meta name="description" content="Simule quanto peso você pode perder no ritmo de 1% por semana no prazo que escolher com a Garcia Nutrição.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Calculadora de Perda de Peso e Gasto Energético | Garcia Nutrição">
-  <meta property="og:description" content="Descubra seu gasto energético diário e simule sua evolução de peso em dias, semanas, meses ou até uma data específica.">
-  <title>Calculadora de Perda de Peso e Gasto Energético | Garcia Nutrição</title>
+  <meta property="og:title" content="Calculadora de Estimativa de Perda de Peso | Garcia Nutrição">
+  <meta property="og:description" content="Simule sua evolução de peso em dias, semanas, meses ou até uma data específica.">
+  <title>Calculadora de Estimativa de Perda de Peso | Garcia Nutrição</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -32,10 +32,10 @@
 
   <main class="container main-content">
     <section class="hero" aria-labelledby="heroTitle">
-      <h1 id="heroTitle">Calcule seu gasto energético e estime sua perda de peso</h1>
+      <h1 id="heroTitle">Simule sua estimativa de perda de peso</h1>
       <p class="hero-desc">
-        Veja quantas calorias seu corpo gasta por dia e simule quanto peso você pode perder no ritmo de
-        <strong>1% do peso corporal por semana</strong> no prazo que você escolher.
+        Simule quanto peso você pode perder no ritmo de
+        <strong>1% do peso corporal por semana</strong> no prazo que você escolher, considerando sua rotina atual.
       </p>
     </section>
 
@@ -44,7 +44,7 @@
       <section class="card form-card" aria-labelledby="formTitle">
         <div class="card-head">
           <h2 id="formTitle">1. Seus dados e rotina</h2>
-          <p class="sub">Preencha suas informações para calcular o gasto calórico e a projeção.</p>
+          <p class="sub">Preencha suas informações para simular sua evolução de peso.</p>
         </div>
 
         <form id="calcForm" novalidate>
@@ -147,7 +147,7 @@
       <section class="card result-card" id="resultCard" aria-labelledby="resultTitle">
         <div class="card-head">
           <h2 id="resultTitle" tabindex="-1">Sua estimativa</h2>
-          <p class="sub">Projeção considerando 1% do peso corporal por semana e 7.700 kcal por kg.</p>
+          <p class="sub">Projeção considerando 1% do peso corporal por semana.</p>
         </div>
 
         <div id="emptyState" class="empty-state">
@@ -158,7 +158,7 @@
             </svg>
           </div>
           <h3>Pronto para simular</h3>
-          <p>Preencha seus dados, escolha seu fator de atividade e defina o prazo para ver o gasto calórico e o peso estimado.</p>
+          <p>Preencha seus dados, escolha seu fator de atividade e defina o prazo para ver sua estimativa de peso.</p>
         </div>
 
         <div id="resultsState" hidden aria-live="polite">
@@ -171,30 +171,6 @@
             <div class="big-weight" id="projectedWeight"></div>
             <div class="weight-compare" id="weightCompare"></div>
             <p class="end-summary" id="endSummary"></p>
-          </div>
-
-          <!-- 4 Métricas -->
-          <div class="metrics-grid">
-            <article class="metric-card">
-              <span class="metric-label">Gasto Energético Total (GET)</span>
-              <strong class="metric-value" id="tdeeValue"></strong>
-              <span class="metric-hint">kcal/dia · manutenção estimada</span>
-            </article>
-            <article class="metric-card">
-              <span class="metric-label">Taxa Metabólica Basal (TMB)</span>
-              <strong class="metric-value" id="rmrValue"></strong>
-              <span class="metric-hint">kcal/dia · gasto em repouso</span>
-            </article>
-            <article class="metric-card" id="deficitCard">
-              <span class="metric-label">Déficit Calórico Estimado</span>
-              <strong class="metric-value" id="deficitValue"></strong>
-              <span class="metric-hint" id="deficitHint">kcal/dia em média · base 7.700 kcal/kg</span>
-            </article>
-            <article class="metric-card" id="intakeCard">
-              <span class="metric-label">Consumo Calórico Estimado</span>
-              <strong class="metric-value" id="intakeValue"></strong>
-              <span class="metric-hint">kcal/dia · GET − déficit médio</span>
-            </article>
           </div>
 
           <!-- Nota da 1ª semana -->
@@ -225,24 +201,14 @@
         <summary>Como os cálculos funcionam?</summary>
         <div class="details-body">
           <p>
-            <strong>Taxa Metabólica Basal (TMB):</strong> estimada pela equação de Mifflin–St Jeor (1990), usando peso (kg), altura (cm), idade (anos) e sexo.
-          </p>
-          <p>
-            <strong>Gasto Energético Total (GET):</strong> multiplicação da TMB pelo fator de atividade física escolhido (de 1,2 a 2,0).
-          </p>
-          <p>
-            <strong>Estimativa de perda de peso (1% por semana):</strong> modelo composto semanal dado por
-            <code>peso final = peso inicial × 0,99^(dias / 7)</code>. Assim, uma pessoa de 100 kg tem estimativa de perder 1,0 kg na primeira semana.
-          </p>
-          <p>
-            <strong>Equivalência energética (7.700 kcal/kg):</strong> cada quilo estimado de perda é convertido em 7.700 kcal de déficit acumulado e dividido pelo total de dias para exibir o déficit diário médio e a estimativa de consumo diário (<code>GET − déficit médio</code>).
+            <strong>Avaliação de segurança do ritmo:</strong> internamente, a calculadora estima seu gasto energético pela equação de Mifflin–St Jeor (1990) com o fator de atividade e usa a equivalência de 7.700 kcal por kg para verificar se o ritmo de 1% por semana é viável e saudável para o seu perfil.
           </p>
         </div>
       </details>
       <p class="footer-note">
         Os cálculos acontecem diretamente no seu navegador e nenhum dado é armazenado ou enviado a servidores por esta página. Esta é uma ferramenta educativa para adultos e não substitui avaliação médica ou nutricional individualizada.
       </p>
-      <p class="footer-copy">© Garcia Nutrição · Estimativa de Perda de Peso e Gasto Energético</p>
+      <p class="footer-copy">© Garcia Nutrição · Estimativa de Perda de Peso</p>
     </footer>
   </main>
 </body>
