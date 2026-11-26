@@ -313,127 +313,90 @@ a:focus-visible {
   box-shadow: 0 2px 6px rgba(11, 22, 44, 0.08);
 }
 
-/* Dica e Cards de Fator de Atividade */
-.tip-box {
-  margin: 0 0 12px;
-  padding: 11px 13px;
-  background: var(--blue-soft);
-  border: 1px solid #D5E3FF;
-  border-radius: 12px;
+/* Lista de seleção e resumo por palavras-chave do Fator de Atividade */
+.activity-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230B162C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 18px 18px;
+  cursor: pointer;
+}
+
+.activity-hint {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 11px;
   font-size: 13px;
-  color: #1E3A8A;
+  font-weight: 500;
+  color: var(--muted);
   line-height: 1.45;
 }
 
-.activity-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 9px;
+.activity-hint.is-active {
+  background: var(--blue-soft);
+  border-color: #D5E3FF;
+  color: #1E3A8A;
+  font-weight: 600;
 }
 
-.activity-card {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 13px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
+.activity-guide {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
   background: #FFFFFF;
+  padding: 9px 12px;
+}
+
+.activity-guide summary {
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-  min-height: 54px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  list-style-position: inside;
 }
 
-.activity-card:hover {
-  border-color: #93B4FD;
+.activity-guide-list {
+  list-style: none;
+  margin: 10px 0 2px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.activity-guide-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 9px;
   background: #FAFBFD;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.activity-card input[type="radio"] {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-}
-
-.activity-card:has(input:focus-visible) {
-  box-shadow: 0 0 0 3px rgba(19, 93, 252, 0.22);
-  border-color: var(--blue);
-}
-
-.activity-card.is-selected {
+.activity-guide-btn:hover,
+.activity-guide-btn.is-selected {
   border-color: var(--blue);
   background: var(--blue-soft);
-  box-shadow: 0 4px 12px rgba(19, 93, 252, 0.1);
 }
 
-.activity-badge {
-  flex: 0 0 auto;
-  min-width: 46px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 9px;
-  background: #EFF4FA;
-  color: var(--navy);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  font-size: 14px;
-  display: grid;
-  place-items: center;
-  margin-top: 1px;
-}
-
-.activity-card.is-selected .activity-badge {
-  background: var(--blue);
-  color: #FFFFFF;
-}
-
-.activity-body {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.activity-title {
-  display: block;
-  font-weight: 700;
-  font-size: 14.5px;
-  color: var(--navy);
-  line-height: 1.3;
-  margin-bottom: 2px;
-}
-
-.activity-desc {
-  display: block;
+.activity-guide-title {
   font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.activity-guide-keys {
+  font-size: 12.5px;
   color: var(--muted);
-  line-height: 1.4;
-}
-
-.activity-check {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid var(--border-strong);
-  margin-top: 4px;
-  display: grid;
-  place-items: center;
-  background: #FFFFFF;
-}
-
-.activity-card.is-selected .activity-check {
-  border-color: var(--blue);
-  background: var(--blue);
-}
-
-.activity-card.is-selected .activity-check::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #FFFFFF;
 }
 
 /* Chips de atalho */

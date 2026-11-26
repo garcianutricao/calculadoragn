@@ -80,13 +80,17 @@
 
           <!-- Fator de Atividade -->
           <div class="section-block">
-            <div class="section-head">
-              <span class="field-label" id="activityLabel">2. Fator de atividade física</span>
-              <p class="tip-box">
-                <strong>Como escolher?</strong> Considere sua rotina real da semana inteira — trabalho, passos e cardio — e não apenas os dias em que treina.
-              </p>
-            </div>
-            <div id="activityGroup" class="activity-list" role="radiogroup" aria-labelledby="activityLabel"></div>
+            <label for="activitySelect" class="field-label">2. Fator de atividade física</label>
+            <select id="activitySelect" name="activityFactor" class="activity-select" required>
+              <option value="">Selecione seu nível de atividade</option>
+            </select>
+            <p class="activity-hint" id="activityHint" aria-live="polite">
+              Considere: treino • cardio • tipo de trabalho • passos/dia
+            </p>
+            <details class="activity-guide" id="activityGuide">
+              <summary>Qual escolher? Ver resumo por palavras-chave</summary>
+              <ul id="activityGuideList" class="activity-guide-list"></ul>
+            </details>
           </div>
 
           <!-- Período da Simulação -->

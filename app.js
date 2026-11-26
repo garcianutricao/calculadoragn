@@ -16,37 +16,37 @@ const CONFIG = {
     {
       factor: 1.2,
       label: 'Completamente sedentário',
-      description: 'Não treina, não faz cardio, trabalha sentado.'
+      description: 'Sem treino • Sem cardio • Trabalho sentado'
     },
     {
       factor: 1.4,
       label: 'Parcialmente sedentário',
-      description: 'Começou a treinar há pouco tempo / não tem muita experiência, realiza pouco ou nenhum cardio, trabalha sentado.'
+      description: 'Iniciante no treino • Pouco/nenhum cardio • Trabalho sentado'
     },
     {
       factor: 1.5,
       label: 'Levemente sedentário',
-      description: 'Tem uma boa experiência com treino, realiza pouco ou nenhum cardio, trabalha sentado, com intermitências de caminhada – cerca de 5.000 passos por dia.'
+      description: 'Boa experiência de treino • Pouco/nenhum cardio • Trabalho sentado • ~5.000 passos/dia'
     },
     {
       factor: 1.6,
       label: 'Levemente ativo',
-      description: 'Treina bem, faz 30–40 min de cardio por dia, trabalha sentado, com intermitências de caminhada – cerca de 5.000 passos por dia.'
+      description: 'Treina bem • Cardio 30–40 min/dia • Trabalho sentado • ~5.000 passos/dia'
     },
     {
       factor: 1.7,
       label: 'Parcialmente ativo',
-      description: 'Treina bem, faz mais que 40 min de cardio por dia, trabalho ativo, com cerca de 7.000 passos por dia.'
+      description: 'Treina bem • Cardio +40 min/dia • Trabalho ativo • ~7.000 passos/dia'
     },
     {
       factor: 1.8,
       label: 'Ativo',
-      description: 'Treina bem, faz mais que 40 min de cardio por dia, trabalho ativo, com cerca de 10.000 passos por dia.'
+      description: 'Treina bem • Cardio +40 min/dia • Trabalho ativo • ~10.000 passos/dia'
     },
     {
       factor: 2.0,
       label: 'Muito ativo',
-      description: 'Treina muito bem, faz mais que 1h de cardio por dia, trabalho muito ativo, com mais de 13.000 passos por dia.'
+      description: 'Treina muito bem • Cardio +1h/dia • Trabalho muito ativo • +13.000 passos/dia'
     }
   ]
 };
@@ -288,50 +288,70 @@ if (typeof document !== 'undefined') {
     lastResult: null
   };
 
+  function updateActivitySelection(factorValue) {
+    const level = CONFIG.ACTIVITY_LEVELS.find((x) => x.factor === Number(factorValue));
+    const hint = $('activityHint');
+    state.selectedFactor = level ? level.factor : null;
+
+    if (level) {
+      hint.textContent = level.description;
+      hint.classList.add('is-active');
+    } else {
+      hint.textContent = 'Considere: treino • cardio • tipo de trabalho • passos/dia';
+      hint.classList.remove('is-active');
+    }
+
+    document.querySelectorAll('.activity-guide-btn').forEach((btn) => {
+      btn.classList.toggle('is-selected', level && Number(btn.dataset.factor) === level.factor);
+    });
+    hideError();
+  }
+
   function renderActivityOptions() {
-    const container = $('activityGroup');
-    container.replaceChildren();
+    const select = $('activitySelect');
+    const guideList = $('activityGuideList');
+    guideList.replaceChildren();
 
-    CONFIG.ACTIVITY_LEVELS.forEach((level, idx) => {
-      const card = document.createElement('label');
-      card.className = 'activity-card';
-      card.setAttribute('for', `activity_${idx}`);
+    // Mantém apenas o placeholder inicial no <select>
+    while (select.options.length > 1) {
+      select.remove(1);
+    }
 
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'activityFactor';
-      radio.id = `activity_${idx}`;
-      radio.value = String(level.factor);
+    CONFIG.ACTIVITY_LEVELS.forEach((level) => {
+      const factorLabel = level.factor.toFixed(1).replace('.', ',');
 
-      const badge = document.createElement('span');
-      badge.className = 'activity-badge';
-      badge.textContent = level.factor.toFixed(1).replace('.', ',');
+      const opt = document.createElement('option');
+      opt.value = String(level.factor);
+      opt.textContent = `${factorLabel} — ${level.label}`;
+      select.append(opt);
 
-      const body = document.createElement('span');
-      body.className = 'activity-body';
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'activity-guide-btn';
+      btn.dataset.factor = String(level.factor);
 
       const title = document.createElement('span');
-      title.className = 'activity-title';
-      title.textContent = level.label;
+      title.className = 'activity-guide-title';
+      title.textContent = `${factorLabel} — ${level.label}`;
 
-      const desc = document.createElement('span');
-      desc.className = 'activity-desc';
-      desc.textContent = level.description;
+      const keys = document.createElement('span');
+      keys.className = 'activity-guide-keys';
+      keys.textContent = level.description;
 
-      const check = document.createElement('span');
-      check.className = 'activity-check';
-      check.setAttribute('aria-hidden', 'true');
-
-      body.append(title, desc);
-      card.append(radio, badge, body, check);
-      container.append(card);
-
-      radio.addEventListener('change', () => {
-        state.selectedFactor = level.factor;
-        container.querySelectorAll('.activity-card').forEach((el) => el.classList.remove('is-selected'));
-        card.classList.add('is-selected');
-        hideError();
+      btn.append(title, keys);
+      btn.addEventListener('click', () => {
+        select.value = String(level.factor);
+        updateActivitySelection(level.factor);
+        $('activityGuide').open = false;
       });
+
+      li.append(btn);
+      guideList.append(li);
+    });
+
+    select.addEventListener('change', () => {
+      updateActivitySelection(select.value);
     });
   }
 
