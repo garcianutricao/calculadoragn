@@ -32,7 +32,6 @@
 
   <main class="container main-content">
     <section class="hero" aria-labelledby="heroTitle">
-      <div class="eyebrow">Estimativa de perda de peso · 1% por semana · 7.700 kcal/kg</div>
       <h1 id="heroTitle">Calcule seu gasto energético e estime sua perda de peso</h1>
       <p class="hero-desc">
         Veja quantas calorias seu corpo gasta por dia e simule quanto peso você pode perder no ritmo de
@@ -87,10 +86,6 @@
             <p class="activity-hint" id="activityHint" aria-live="polite">
               Considere: treino • cardio • tipo de trabalho • passos/dia
             </p>
-            <details class="activity-guide" id="activityGuide">
-              <summary>Qual escolher? Ver resumo por palavras-chave</summary>
-              <ul id="activityGuideList" class="activity-guide-list"></ul>
-            </details>
           </div>
 
           <!-- Período da Simulação -->
@@ -190,12 +185,12 @@
               <strong class="metric-value" id="rmrValue"></strong>
               <span class="metric-hint">kcal/dia · gasto em repouso</span>
             </article>
-            <article class="metric-card">
+            <article class="metric-card" id="deficitCard">
               <span class="metric-label">Déficit Calórico Estimado</span>
               <strong class="metric-value" id="deficitValue"></strong>
               <span class="metric-hint" id="deficitHint">kcal/dia em média · base 7.700 kcal/kg</span>
             </article>
-            <article class="metric-card">
+            <article class="metric-card" id="intakeCard">
               <span class="metric-label">Consumo Calórico Estimado</span>
               <strong class="metric-value" id="intakeValue"></strong>
               <span class="metric-hint">kcal/dia · GET − déficit médio</span>
@@ -208,34 +203,6 @@
           <!-- Alertas condicionais -->
           <div class="alert-box alert-warn" id="aggressiveAlert" hidden></div>
           <div class="alert-box alert-soft" id="bmiAlert" hidden></div>
-
-          <!-- Gráfico SVG -->
-          <div class="chart-block">
-            <div class="chart-header">
-              <h3>Curva estimada de evolução</h3>
-              <span class="chart-caption">Ritmo de 1% por semana</span>
-            </div>
-            <svg id="weightChart" class="weight-chart" viewBox="0 0 400 190" role="img" aria-label="Gráfico de evolução estimada do peso"></svg>
-          </div>
-
-          <!-- Tabela de marcos -->
-          <details class="milestones-details" id="milestonesDetails">
-            <summary>Ver evolução por marcos</summary>
-            <div class="table-wrap">
-              <table class="milestones-table">
-                <thead>
-                  <tr>
-                    <th>Marco</th>
-                    <th>Data</th>
-                    <th>Peso est.</th>
-                    <th>Perda acum.</th>
-                  </tr>
-                </thead>
-                <tbody id="milestonesBody"></tbody>
-              </table>
-            </div>
-          </details>
-
           <!-- Bloco CTA WhatsApp -->
           <div class="cta-box">
             <h3>Quer ajuda para chegar nesse peso?</h3>
@@ -248,13 +215,6 @@
               </svg>
               <span>Quero ajuda para chegar nessa meta</span>
             </a>
-
-            <div class="cta-actions">
-              <button type="button" id="copySummaryBtn" class="btn-secondary">
-                Copiar resumo
-              </button>
-              <span class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></span>
-            </div>
           </div>
         </div>
       </section>

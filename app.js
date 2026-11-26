@@ -9,6 +9,7 @@ const CONFIG = {
   WHATSAPP_NUMBER: '5521966887924', // Código do país + DDD + número (somente dígitos)
   KCAL_PER_KG: 7700, // 1 kg de gordura corporal ≈ 7.700 kcal
   WEEKLY_LOSS_RATE: 0.01, // 1% do peso corporal por semana
+  MIN_SAFE_DIET_KCAL: 1400, // Abaixo desse valor não exibe calorias da dieta
   MAX_DAYS: 730,
   MAX_WEEKS: 104,
   MAX_MONTHS: 24,
@@ -182,7 +183,9 @@ function calculateEstimate(params) {
 
   const totalDeficitKcal = lossKg * CONFIG.KCAL_PER_KG;
   const avgDailyDeficit = totalDeficitKcal / days;
-  const estimatedIntakeKcal = Math.max(0, tdee - avgDailyDeficit);
+  const rawIntakeKcal = tdee - avgDailyDeficit;
+  const estimatedIntakeKcal = Math.max(0, rawIntakeKcal);
+  const isBelowMinDiet = rawIntakeKcal < CONFIG.MIN_SAFE_DIET_KCAL;
 
   const heightM = heightCm / 100;
   const initialBmi = weightKg / (heightM * heightM);
@@ -191,8 +194,8 @@ function calculateEstimate(params) {
   const minRecommendedIntake = sex === 'm' ? 1500 : 1200;
   const isAggressiveDeficit =
     avgDailyDeficit > 1000 ||
-    estimatedIntakeKcal < rmr ||
-    estimatedIntakeKcal < minRecommendedIntake;
+    rawIntakeKcal < rmr ||
+    rawIntakeKcal < minRecommendedIntake;
 
   const isLowFinalBmi = finalBmi < 18.5;
 
@@ -215,7 +218,9 @@ function calculateEstimate(params) {
     firstWeekDailyDeficit,
     totalDeficitKcal,
     avgDailyDeficit,
+    rawIntakeKcal,
     estimatedIntakeKcal,
+    isBelowMinDiet,
     initialBmi,
     finalBmi,
     isAggressiveDeficit,
@@ -266,8 +271,12 @@ function buildMilestones(weightKg, startDate, days) {
  */
 function buildWhatsAppURL(result, whatsappNumber = CONFIG.WHATSAPP_NUMBER) {
   const weeksLabel = formatNumber(result.weeksExact, result.days % 7 === 0 ? 0 : 1);
+  const intro = result.isBelowMinDiet
+    ? 'Olá! Usei a calculadora da Garcia Nutrição e vi que preciso de auxílio profissional para perder peso de forma mais saudável.'
+    : 'Olá! Usei a calculadora da Garcia Nutrição e quero ajuda para chegar nessa meta.';
+
   const message =
-    `Olá! Usei a calculadora da Garcia Nutrição e quero ajuda para chegar nessa meta.\n\n` +
+    `${intro}\n\n` +
     `• Peso atual: ${formatNumber(result.weightKg, 1)} kg\n` +
     `• Peso estimado: ${formatNumber(result.projectedWeightKg, 1)} kg (−${formatNumber(result.lossKg, 1)} kg)\n` +
     `• Prazo simulado: ${result.days} dias (${weeksLabel} sem, até ${formatDateShort(result.endDate)})\n` +
@@ -310,7 +319,7 @@ if (typeof document !== 'undefined') {
   function renderActivityOptions() {
     const select = $('activitySelect');
     const guideList = $('activityGuideList');
-    guideList.replaceChildren();
+    if (guideList) guideList.replaceChildren();
 
     // Mantém apenas o placeholder inicial no <select>
     while (select.options.length > 1) {
@@ -325,29 +334,32 @@ if (typeof document !== 'undefined') {
       opt.textContent = `${factorLabel} — ${level.label}`;
       select.append(opt);
 
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'activity-guide-btn';
-      btn.dataset.factor = String(level.factor);
+      if (guideList) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'activity-guide-btn';
+        btn.dataset.factor = String(level.factor);
 
-      const title = document.createElement('span');
-      title.className = 'activity-guide-title';
-      title.textContent = `${factorLabel} — ${level.label}`;
+        const title = document.createElement('span');
+        title.className = 'activity-guide-title';
+        title.textContent = `${factorLabel} — ${level.label}`;
 
-      const keys = document.createElement('span');
-      keys.className = 'activity-guide-keys';
-      keys.textContent = level.description;
+        const keys = document.createElement('span');
+        keys.className = 'activity-guide-keys';
+        keys.textContent = level.description;
 
-      btn.append(title, keys);
-      btn.addEventListener('click', () => {
-        select.value = String(level.factor);
-        updateActivitySelection(level.factor);
-        $('activityGuide').open = false;
-      });
+        btn.append(title, keys);
+        btn.addEventListener('click', () => {
+          select.value = String(level.factor);
+          updateActivitySelection(level.factor);
+          const guide = $('activityGuide');
+          if (guide) guide.open = false;
+        });
 
-      li.append(btn);
-      guideList.append(li);
+        li.append(btn);
+        guideList.append(li);
+      }
     });
 
     select.addEventListener('change', () => {
@@ -448,6 +460,7 @@ if (typeof document !== 'undefined') {
 
   function drawChart(result) {
     const svg = $('weightChart');
+    if (!svg) return;
     const NS = 'http://www.w3.org/2000/svg';
     svg.replaceChildren();
 
@@ -578,6 +591,7 @@ if (typeof document !== 'undefined') {
 
   function renderMilestones(result) {
     const tbody = $('milestonesBody');
+    if (!tbody) return;
     tbody.replaceChildren();
     const rows = buildMilestones(result.weightKg, result.startDate, result.days);
 
@@ -608,22 +622,51 @@ if (typeof document !== 'undefined') {
 
     $('tdeeValue').textContent = `${formatNumber(result.tdee, 0)} kcal`;
     $('rmrValue').textContent = `${formatNumber(result.rmr, 0)} kcal`;
-    $('deficitValue').textContent = `−${formatNumber(result.avgDailyDeficit, 0)} kcal`;
-    $('deficitHint').textContent = `kcal/dia em média · total ${formatNumber(result.totalDeficitKcal, 0)} kcal`;
-    $('intakeValue').textContent = `${formatNumber(result.estimatedIntakeKcal, 0)} kcal`;
 
-    $('firstWeekNote').textContent =
-      `No ritmo de 1%/semana, na 1ª semana a estimativa é perder ${formatNumber(result.firstWeekLossKg, 1)} kg ` +
-      `(déficit médio de ${formatNumber(result.firstWeekDailyDeficit, 0)} kcal/dia).`;
-
+    const deficitCard = $('deficitCard');
+    const intakeCard = $('intakeCard');
+    const firstWeekNote = $('firstWeekNote');
     const aggressiveAlert = $('aggressiveAlert');
-    if (result.isAggressiveDeficit) {
-      aggressiveAlert.textContent =
-        'Atenção: para esse perfil, manter 1% por semana exige um déficit calórico elevado em relação ao seu gasto estimado. ' +
-        'Na prática, o ritmo ideal deve ser ajustado individualmente na consultoria para preservar massa magra e aderência.';
+
+    if (result.isBelowMinDiet) {
+      // Abaixo de 1.400 kcal: não exibe quantas calorias deu na dieta nem déficit
+      if (deficitCard) deficitCard.hidden = true;
+      if (intakeCard) intakeCard.hidden = true;
+      if (firstWeekNote) {
+        firstWeekNote.hidden = true;
+        firstWeekNote.textContent = '';
+      }
+      $('deficitValue').textContent = '';
+      $('intakeValue').textContent = '';
+
+      aggressiveAlert.className = 'alert-box alert-danger';
+      aggressiveAlert.innerHTML =
+        '<strong>Essa perda de peso não é recomendada.</strong> ' +
+        'Para perder peso de forma mais saudável e segura, você precisa de auxílio profissional para ajustar o ritmo e a estratégia alimentar à sua rotina.';
       aggressiveAlert.hidden = false;
     } else {
-      aggressiveAlert.hidden = true;
+      if (deficitCard) deficitCard.hidden = false;
+      if (intakeCard) intakeCard.hidden = false;
+      $('deficitValue').textContent = `−${formatNumber(result.avgDailyDeficit, 0)} kcal`;
+      $('deficitHint').textContent = `kcal/dia em média · total ${formatNumber(result.totalDeficitKcal, 0)} kcal`;
+      $('intakeValue').textContent = `${formatNumber(result.estimatedIntakeKcal, 0)} kcal`;
+
+      if (firstWeekNote) {
+        firstWeekNote.hidden = false;
+        firstWeekNote.textContent =
+          `No ritmo de 1%/semana, na 1ª semana a estimativa é perder ${formatNumber(result.firstWeekLossKg, 1)} kg ` +
+          `(déficit médio de ${formatNumber(result.firstWeekDailyDeficit, 0)} kcal/dia).`;
+      }
+
+      aggressiveAlert.className = 'alert-box alert-warn';
+      if (result.isAggressiveDeficit) {
+        aggressiveAlert.textContent =
+          'Atenção: para esse perfil, manter 1% por semana exige um déficit calórico elevado em relação ao seu gasto estimado. ' +
+          'Na prática, o ritmo ideal deve ser ajustado individualmente na consultoria para preservar massa magra e aderência.';
+        aggressiveAlert.hidden = false;
+      } else {
+        aggressiveAlert.hidden = true;
+      }
     }
 
     const bmiAlert = $('bmiAlert');
@@ -640,7 +683,8 @@ if (typeof document !== 'undefined') {
     renderMilestones(result);
 
     $('whatsappBtn').href = buildWhatsAppURL(result);
-    $('copyFeedback').textContent = '';
+    const copyFeedback = $('copyFeedback');
+    if (copyFeedback) copyFeedback.textContent = '';
 
     $('resultTitle').focus({ preventScroll: true });
     if (window.matchMedia('(max-width: 959px)').matches) {
@@ -755,7 +799,8 @@ if (typeof document !== 'undefined') {
   });
 
   $('calcForm').addEventListener('submit', handleSubmit);
-  $('copySummaryBtn').addEventListener('click', copySummary);
+  const copySummaryBtn = $('copySummaryBtn');
+  if (copySummaryBtn) copySummaryBtn.addEventListener('click', copySummary);
 }
 
 // Exporta funções puras para testes automatizados em Node.js
